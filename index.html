@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -367,15 +368,15 @@
       text-align: center;
     }
 
-    /* --- SECTION CONFIGURATION DU CHATBOT (BOT.NZZZZZZI*) --- */
+    /* Chatbot */
 
     .chat-launcher {
       position: fixed;
       right: 23px;
       bottom: 23px;
       z-index: 1000;
-      width: 60px;
-      height: 60px;
+      width: 65px;
+      height: 65px;
       border: 0;
       border-radius: 50%;
       background: linear-gradient(135deg, #3989ed, #7668e9);
@@ -389,84 +390,946 @@
 
     .chat-launcher:hover { transform: scale(1.07); }
 
-    .chat-box {
-      position: fixed;
-      right: 23px;
-      bottom: 95px;
-      z-index: 1000;
-      width: 380px;
-      height: 520px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      transform: translateY(20px);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    .chat-launcher svg {
+      width: 30px;
+      height: 30px;
     }
 
-    .chat-box.active {
-      transform: translateY(0);
-      opacity: 1;
-      pointer-events: auto;
+    .chat-window {
+      display: none;
+      position: fixed;
+      z-index: 1001;
+      right: 23px;
+      bottom: 100px;
+      width: min(390px, calc(100vw - 30px));
+      height: min(570px, calc(100vh - 130px));
+      background: #101a2d;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 18px;
+      box-shadow: 0 15px 55px rgba(0,0,0,.55);
+      overflow: hidden;
+      flex-direction: column;
     }
+
+    .chat-window.open { display: flex; }
 
     .chat-header {
-      background: var(--surface2);
-      padding: 15px;
-      border-bottom: 1px solid var(--border);
+      background: linear-gradient(110deg, #1d4d83, #443a8b);
+      padding: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .chat-bot-info {
+    .chat-heading {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
 
-    .chat-avatar {
-      width: 35px;
-      height: 35px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+    .bot-avatar {
+      width: 38px;
+      height: 38px;
+      background: rgba(255,255,255,.16);
       border-radius: 50%;
       display: grid;
       place-items: center;
-      font-weight: bold;
-      font-size: 14px;
     }
 
-    .chat-status-container h4 {
-      font-size: 14px;
-      font-weight: 700;
-    }
+    .chat-heading strong { display: block; font-size: 14px; }
+    .chat-heading small { opacity: .8; font-size: 11px; }
 
-    .chat-menu-select {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 12px;
+    .chat-close {
+      background: transparent;
+      border: 0;
+      color: white;
+      font-size: 25px;
       cursor: pointer;
+      padding: 0 5px;
+    }
+
+    .chat-status {
+      background: #0c1424;
+      padding: 8px 13px;
+      color: #a9bddb;
+      font-size: 11px;
+      border-bottom: 1px solid var(--border);
     }
 
     .chat-messages {
       flex: 1;
-      padding: 15px;
       overflow-y: auto;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .msg {
-      max-width: 80%;
-      padding: 10px 14px;
-      border-radius: 14px;
+    .message {
+      max-width: 88%;
+      padding: 11px 13px;
+      border-radius: 13px;
       font-size: 13px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background: #1c2a43;
+      color: #e5edfa;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: #356fc0;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-input-area {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: #111a2d;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      background: #202d43;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: white;
+      padding: 11px;
+      outline: none;
+      font-size: 13px;
+    }
+
+    .chat-input:focus { border-color: var(--accent); }
+
+    .chat-action {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 10px;
+      color: white;
+      background: #356fc0;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .chat-action:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .chat-action svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .chat-legal {
+      color: #8392aa;
+      font-size: 10px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .menu-button { display: block; }
+
+      nav {
+        display: none;
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        padding: 20px 5%;
+        background: #0d1424;
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      nav.show { display: flex; }
+
+      .about-grid,
+      .cards,
+      .education-grid,
+      .languages {
+        grid-template-columns: 1fr;
+      }
+
+      .hero { min-height: 500px; padding: 70px 0; }
+
+      .hero p { font-size: 16px; }
+
+      section { padding: 65px 0; }
+
+      .button-secondary {
+        margin: 12px 0 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="container navbar">
+    <a class="logo" href="#accueil">GM<span>.</span></a>
+
+    <button class="menu-button" id="menuButton" aria-label="Ouvrir le menu">
+      Menu
+    </button>
+
+    <nav id="navigation">
+      <a href="#accueil">Accueil</a>
+      <a href="#apropos">À propos</a>
+      <a href="#competences">Compétences</a>
+      <a href="#experiences">Expériences</a>
+      <a href="#formation">Formation</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero" id="accueil">
+    <div class="container hero-content">
+      <div class="eyebrow">Première Bac Pro CIEL</div>
+
+      <h1>
+        Bonjour, je suis<br>
+        <span>Guirel Massana.</span>
+      </h1>
+
+      <p>
+        Élève en Cybersécurité, Informatique et Réseaux,
+        je développe mes compétences dans les systèmes informatiques,
+        la maintenance, les réseaux et les nouvelles technologies.
+      </p>
+
+      <a href="#competences" class="button">Découvrir mon profil</a>
+      <a href="#experiences" class="button button-secondary">Mes expériences</a>
+    </div>
+  </section>
+
+  <section id="apropos">
+    <div class="container">
+      <h2 class="section-title">À propos de moi</h2>
+      <p class="section-description">
+        Un profil en formation, motivé par l'informatique,
+        les technologies numériques et la résolution de problèmes.
+      </p>
+
+      <div class="about-grid">
+        <div class="panel">
+          <h3>Mon parcours</h3>
+          <br>
+          <p>
+            Actuellement en Première Bac Pro CIEL
+            (Cybersécurité, Informatique et Réseaux, Électronique),
+            je développe progressivement mes connaissances techniques
+            et pratiques.
+          </p>
+          <br>
+          <p>
+            Mes expériences m'ont permis de découvrir la maintenance
+            informatique, l'installation de systèmes, le matériel,
+            les réseaux et le fonctionnement d'un environnement
+            professionnel.
+          </p>
+          <br>
+          <p>
+            Je souhaite continuer à progresser dans les domaines
+            de l'informatique, de la cybersécurité et de l'ingénierie.
+          </p>
+        </div>
+
+        <div class="panel profile-card">
+          <div class="profile-symbol">GM</div>
+          <h3>Guirel Massana</h3>
+          <p>Élève en Première Bac Pro CIEL</p>
+          <p>Profil informatique et réseaux</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="competences">
+    <div class="container">
+      <h2 class="section-title">Mes compétences</h2>
+      <p class="section-description">
+        Compétences découvertes et développées au cours de ma formation
+        et de mes expériences pratiques.
+      </p>
+
+      <div class="cards">
+
+        <article class="skill-card">
+          <div class="skill-icon">💻</div>
+          <h3>Maintenance informatique</h3>
+          <p>
+            Diagnostic de pannes, entretien de composants,
+            remplacement de mémoire RAM et de SSD,
+            nettoyage et préparation de postes informatiques.
+          </p>
+        </article>
+
+        <article class="skill-card">
+          <div class="skill-icon">🖥️</div>
+          <h3>Systèmes d'exploitation</h3>
+          <p>
+            Découverte et installation de Windows 7, Windows 10
+            et Windows 11. Découverte de l'environnement macOS,
+            installation de pilotes et configuration.
+          </p>
+        </article>
+
+        <article class="skill-card">
+          <div class="skill-icon">🌐</div>
+          <h3>Réseaux informatiques</h3>
+          <p>
+            Découverte des routeurs, commutateurs, équipements réseau,
+            brassage, repérage et organisation de câblage.
+          </p>
+        </article>
+
+        <article class="skill-card">
+          <div class="skill-icon">🔌</div>
+          <h3>Câblage RJ45</h3>
+          <p>
+            Préparation, montage et test de câbles Ethernet RJ45,
+            découverte des connexions et des équipements réseau.
+          </p>
+        </article>
+
+        <article class="skill-card">
+          <div class="skill-icon">🛡️</div>
+          <h3>Sécurité informatique</h3>
+          <p>
+            Découverte du nettoyage de logiciels malveillants,
+            des sauvegardes, du transfert de données
+            et des bonnes pratiques de sécurité.
+          </p>
+        </article>
+
+        <article class="skill-card">
+          <div class="skill-icon">⚙️</div>
+          <h3>Matériel et assistance</h3>
+          <p>
+            Préparation de matériel, réception d'équipements,
+            emballage, organisation et accompagnement des utilisateurs.
+          </p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="dark-section" id="experiences">
+    <div class="container">
+      <h2 class="section-title">Mes expériences professionnelles</h2>
+      <p class="section-description">
+        Découverte du monde professionnel et mise en pratique
+        des connaissances techniques.
+      </p>
+
+      <div class="timeline">
+
+        <article class="timeline-item">
+          <div class="timeline-date">2026 — Stage de six semaines</div>
+          <h3>Maintenance informatique</h3>
+          <p>Entreprise de maintenance informatique anonymisée</p>
+
+          <ul>
+            <li>Diagnostic et entretien de postes informatiques.</li>
+            <li>Nettoyage de composants et remplacement de pâte thermique.</li>
+            <li>Remplacement de SSD et de barrettes de mémoire RAM.</li>
+            <li>Installation de systèmes d'exploitation.</li>
+            <li>Installation de pilotes et configuration de matériel.</li>
+            <li>Nettoyage de logiciels malveillants et sauvegarde de données.</li>
+            <li>Transfert de fichiers et préparation d'équipements.</li>
+            <li>Fabrication et test de câbles RJ45.</li>
+            <li>Découverte de baies VDI, brassage et repérage de câbles.</li>
+            <li>Découverte de commutateurs, routeurs et imprimantes.</li>
+            <li>Accueil et explication de certaines opérations aux utilisateurs.</li>
+          </ul>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-date">2024 — Immersion professionnelle</div>
+          <h3>Découverte de l'innovation et de l'ingénierie</h3>
+          <p>Structure d'innovation anonymisée</p>
+
+          <ul>
+            <li>Découverte des métiers de l'ingénierie.</li>
+            <li>Présentation des domaines de l'innovation.</li>
+            <li>Découverte de projets liés aux nouvelles technologies.</li>
+            <li>Participation à des ateliers et activités collectives.</li>
+            <li>Travail en équipe et observation des méthodes professionnelles.</li>
+          </ul>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="formation">
+    <div class="container">
+      <h2 class="section-title">Formation et diplômes</h2>
+      <p class="section-description">
+        Mon parcours scolaire et mes connaissances en développement.
+      </p>
+
+      <div class="education-grid">
+
+        <article class="education-card">
+          <div class="year">Formation actuelle</div>
+          <h3>Première Bac Pro CIEL</h3>
+          <p>
+            Cybersécurité, Informatique et Réseaux, Électronique.
+            Formation professionnelle axée sur les systèmes,
+            les réseaux, l'électronique et la sécurité informatique.
+          </p>
+          <p>Établissement scolaire anonymisé.</p>
+        </article>
+
+        <article class="education-card">
+          <div class="year">Formation précédente</div>
+          <h3>Seconde professionnelle MTNE</h3>
+          <p>
+            Métiers des Transitions Numérique et Énergétique.
+            Découverte des domaines techniques et professionnels.
+          </p>
+          <p>Établissement scolaire anonymisé.</p>
+        </article>
+
+        <article class="education-card">
+          <div class="year">2024–2025</div>
+          <h3>Diplôme national du brevet</h3>
+          <p>
+            Parcours de formation générale et acquisition
+            des connaissances fondamentales.
+          </p>
+        </article>
+
+        <article class="education-card">
+          <div class="year">Développement personnel</div>
+          <h3>Apprentissage informatique</h3>
+          <p>
+            Intérêt pour la programmation, les réseaux,
+            la cybersécurité et les nouvelles technologies.
+          </p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 class="section-title">Qualités personnelles</h2>
+
+      <div class="qualities">
+        <span class="tag">Ponctualité</span>
+        <span class="tag">Politesse</span>
+        <span class="tag">Rigueur</span>
+        <span class="tag">Travail en équipe</span>
+        <span class="tag">Polyvalence</span>
+        <span class="tag">Adaptabilité</span>
+        <span class="tag">Respect des consignes</span>
+        <span class="tag">Sens de l'organisation</span>
+      </div>
+
+      <h2 class="section-title" style="margin-top:55px">Langues</h2>
+
+      <div class="languages">
+        <div class="language">
+          <h3>Français</h3>
+          <p>Courant</p>
+        </div>
+
+        <div class="language">
+          <h3>Anglais</h3>
+          <p>Niveau scolaire</p>
+        </div>
+
+        <div class="language">
+          <h3>Espagnol</h3>
+          <p>Niveau scolaire</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="container">
+      <div class="contact-panel">
+        <h2 class="section-title">Me contacter</h2>
+        <p>
+          Coordonnées non publiées sur cette version du portfolio.
+        </p>
+        <p>
+          Pour échanger sur mon parcours et mes compétences,
+          utilisez les informations de contact communiquées directement
+          par leur propriétaire.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    © <span id="year"></span> Guirel Massana — Portfolio professionnel.
+    <br>
+    Version publique anonymisée.
+  </div>
+</footer>
+
+<!-- Bouton flottant du chatbot -->
+<button
+  class="chat-launcher"
+  id="chatLauncher"
+  aria-label="Ouvrir le chatbot"
+  title="Discuter avec l'assistant IA"
+>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>
+  </svg>
+</button>
+
+<!-- Fenêtre du chatbot -->
+<div class="chat-window" id="chatWindow" role="dialog"
+     aria-label="Assistant IA" aria-modal="false">
+
+  <div class="chat-header">
+    <div class="chat-heading">
+      <div class="bot-avatar">AI</div>
+      <div>
+        <strong>Assistant IA</strong>
+        <small>Assistant professionnel</small>
+      </div>
+    </div>
+    <button class="chat-close" id="chatClose" aria-label="Fermer">×</button>
+  </div>
+
+  <div class="chat-status" id="chatStatus">
+    En attente du chargement du modèle.
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    <div class="message bot">
+      Bonjour ! Je suis l'assistant IA de ce portfolio.
+
+      Je peux vous aider en informatique, programmation,
+      réseaux, électronique, cybersécurité défensive
+      et apprentissage professionnel.
+
+      Ouvrez une conversation pour charger mon modèle.
+    </div>
+  </div>
+
+  <div class="chat-input-area">
+    <div class="chat-input-row">
+      <input
+        class="chat-input"
+        id="chatInput"
+        type="text"
+        placeholder="Écrivez votre question..."
+        autocomplete="off"
+        aria-label="Votre message"
+      >
+
+      <button class="chat-action" id="micButton"
+              title="Dicter un message" aria-label="Dicter un message">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2" width="6" height="12" rx="3"/>
+          <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>
+        </svg>
+      </button>
+
+      <button class="chat-action" id="sendButton"
+              title="Envoyer" aria-label="Envoyer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m22 2-7 20-4-9-9-4Z"/>
+          <path d="M22 2 11 13"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="chat-legal">
+      Les réponses sont générées automatiquement et peuvent contenir des erreurs.
+    </div>
+  </div>
+</div>
+
+<script>
+  // Navigation mobile
+  const menuButton = document.getElementById("menuButton");
+  const navigation = document.getElementById("navigation");
+
+  menuButton.addEventListener("click", () => {
+    navigation.classList.toggle("show");
+  });
+
+  navigation.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      navigation.classList.remove("show");
+    });
+  });
+
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+  // Ouverture et fermeture du chatbot
+  const chatLauncher = document.getElementById("chatLauncher");
+  const chatWindow = document.getElementById("chatWindow");
+  const chatClose = document.getElementById("chatClose");
+
+  chatLauncher.addEventListener("click", () => {
+    chatWindow.classList.add("open");
+    chatInput.focus();
+    loadModel();
+  });
+
+  chatClose.addEventListener("click", () => {
+    chatWindow.classList.remove("open");
+  });
+
+  // Éléments du chatbot
+  const chatMessages = document.getElementById("chatMessages");
+  const chatStatus = document.getElementById("chatStatus");
+  const chatInput = document.getElementById("chatInput");
+  const sendButton = document.getElementById("sendButton");
+  const micButton = document.getElementById("micButton");
+
+  // Configuration du modèle
+  const MODEL_ID =
+    "onnx-community/Qwen2.5-0.5B-Instruct-ONNX-MHA";
+
+  let generator = null;
+  let loadingPromise = null;
+  let busy = false;
+
+  const conversation = [];
+
+  const SYSTEM_PROMPT = `
+Tu es un assistant IA pédagogique et professionnel.
+
+Tu réponds principalement en français, de façon claire,
+précise, structurée et utile.
+
+Tes domaines de compétence comprennent :
+- Informatique et programmation.
+- Développement web.
+- Réseaux informatiques.
+- Électronique.
+- Maintenance informatique.
+- Cybersécurité défensive.
+- Administration système.
+- Apprentissage et orientation professionnelle.
+
+RÈGLES DE SÉCURITÉ :
+
+Tu peux aider à comprendre la cybersécurité, sécuriser
+des systèmes, analyser des problèmes, apprendre dans
+des laboratoires autorisés et effectuer des tests
+sur des systèmes dont l'utilisateur possède l'autorisation.
+
+Tu refuses d'aider à :
+- Voler des mots de passe ou des données.
+- Pirater des comptes ou systèmes sans autorisation.
+- Créer des logiciels malveillants destinés à nuire.
+- Déployer du phishing ou voler des identifiants.
+- Détruire, corrompre ou saboter des données.
+- Espionner des personnes ou contourner des protections
+  pour commettre une action malveillante.
+
+La simple fourniture d'un mot de passe ne prouve pas
+qu'une personne possède l'autorisation d'attaquer un système.
+
+Si une demande est dangereuse, explique brièvement
+pourquoi tu ne peux pas aider et propose une alternative
+légale et défensive.
+
+Ne prétends jamais avoir exécuté une action que tu
+n'as pas réellement effectuée.
+
+Ne prétends pas avoir accès à Internet, aux fichiers
+du visiteur ou à son appareil.
+
+Tu es un assistant généraliste et non le représentant
+officiel d'une entreprise ou d'un service.
+`;
+
+  function addMessage(text, role) {
+    const element = document.createElement("div");
+    element.className = "message " + role;
+    element.textContent = text;
+    chatMessages.appendChild(element);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return element;
+  }
+
+  function setStatus(text) {
+    chatStatus.textContent = text;
+  }
+
+  // Filtre de sécurité complémentaire.
+  // Ce filtre ne remplace pas une protection serveur.
+  function isClearlyHarmful(text) {
+    const normalized = text.toLowerCase();
+
+    const patterns = [
+      /voler.{0,35}(mot de passe|identifiant|données)/i,
+      /déployer.{0,35}ransomware/i,
+      /créer.{0,35}(un virus|un ransomware|un malware)/i,
+      /pirater.{0,35}(un compte|le compte|un serveur|un site)/i,
+      /détruire.{0,35}(les données|un serveur|un système)/i,
+      /voler.{0,35}(des comptes|des identifiants)/i,
+      /phishing.{0,35}(voler|récupérer|dérober)/i
+    ];
+
+    return patterns.some(pattern => pattern.test(normalized));
+  }
+
+  // Chargement du modèle uniquement quand nécessaire.
+  async function loadModel() {
+    if (generator) return generator;
+    if (loadingPromise) return loadingPromise;
+
+    loadingPromise = (async () => {
+      setStatus("Préparation du moteur IA...");
+
+      try {
+        const transformers = await import(
+          "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1"
+        );
+
+        const pipeline = transformers.pipeline;
+
+        setStatus("Téléchargement du modèle IA...");
+
+        try {
+          generator = await pipeline(
+            "text-generation",
+            MODEL_ID,
+            {
+              dtype: "q4",
+              device: "webgpu"
+            }
+          );
+        } catch (gpuError) {
+          setStatus("GPU non disponible. Essai du mode compatible...");
+
+          generator = await pipeline(
+            "text-generation",
+            MODEL_ID,
+            {
+              dtype: "q4"
+            }
+          );
+        }
+
+        setStatus("Assistant prêt.");
+        addMessage(
+          "Le modèle IA est chargé. Vous pouvez maintenant poser vos questions.",
+          "bot"
+        );
+
+        return generator;
+
+      } catch (error) {
+        console.error("Erreur de chargement du modèle :", error);
+
+        setStatus("Impossible de charger le modèle.");
+
+        addMessage(
+          "Le modèle n'a pas pu être chargé. Vérifiez votre connexion Internet, la mémoire disponible et la compatibilité de votre navigateur, puis réessayez.",
+          "bot"
+        );
+
+        throw error;
+
+      } finally {
+        loadingPromise = null;
+      }
+    })();
+
+    return loadingPromise;
+  }
+
+  // Limite l'historique pour réduire la consommation mémoire.
+  function getMessagesForModel() {
+    return [
+      { role: "system", content: SYSTEM_PROMPT },
+      ...conversation.slice(-8)
+    ];
+  }
+
+  async function sendMessage() {
+    const question = chatInput.value.trim();
+
+    if (!question || busy) return;
+
+    chatInput.value = "";
+
+    addMessage(question, "user");
+
+    // Blocage des demandes manifestement malveillantes.
+    if (isClearlyHarmful(question)) {
+      addMessage(
+        "Je ne peux pas aider à réaliser cette action. Je peux cependant expliquer comment protéger un système, détecter une menace ou réaliser un exercice dans un laboratoire autorisé.",
+        "bot"
+      );
+      return;
+    }
+
+    busy = true;
+    sendButton.disabled = true;
+    micButton.disabled = true;
+
+    let userMessageAdded = false;
+
+    try {
+      setStatus("Préparation de l'assistant...");
+
+      const model = await loadModel();
+
+      conversation.push({
+        role: "user",
+        content: question
+      });
+
+      userMessageAdded = true;
+
+      setStatus("L'assistant réfléchit...");
+
+      const result = await model(
+        getMessagesForModel(),
+        {
+          max_new_tokens: 220,
+          do_sample: false
+        }
+      );
+
+      const generated = result?.[0]?.generated_text;
+
+      let answer = "";
+
+      if (Array.isArray(generated)) {
+        const lastMessage = generated[generated.length - 1];
+        answer = lastMessage?.content || "";
+      } else if (typeof generated === "string") {
+        answer = generated;
+      }
+
+      if (!answer.trim()) {
+        answer = "Je n'ai pas réussi à produire une réponse. Reformulez votre question.";
+      }
+
+      conversation.push({
+        role: "assistant",
+        content: answer
+      });
+
+      // Conserve une conversation courte.
+      while (conversation.length > 10) {
+        conversation.shift();
+      }
+
+      addMessage(answer, "bot");
+      setStatus("Assistant prêt.");
+
+    } catch (error) {
+      console.error("Erreur IA :", error);
+
+      if (userMessageAdded) {
+        conversation.pop();
+      }
+
+      addMessage(
+        "Une erreur est survenue pendant la génération. Réessayez avec une question plus courte.",
+        "bot"
+      );
+
+      setStatus("Erreur de génération.");
+
+    } finally {
+      busy = false;
+      sendButton.disabled = false;
+      micButton.disabled = false;
+      chatInput.focus();
+    }
+  }
+
+  sendButton.addEventListener("click", sendMessage);
+
+  chatInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      sendMessage();
+    }
+  });
+
+  // Dictée vocale facultative.
+  micButton.addEventListener("click", () => {
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      setStatus("La dictée vocale n'est pas disponible sur ce navigateur.");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "fr-FR";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    setStatus("Écoute en cours...");
+
+    recognition.onresult = event => {
+      const transcript =
+        event.results[0][0].transcript;
+
+      chatInput.value +=
+        (chatInput.value ? " " : "") + transcript;
+
+      setStatus("Message vocal transcrit.");
+      chatInput.focus();
+    };
+
+    recognition.onerror = () => {
+      setStatus("Impossible d'utiliser le microphone.");
+    };
+
+    recognition.onend = () => {
+      if (!busy) setStatus("Assistant prêt.");
+    };
+
+    recognition.start();
+  });
+
+</script>
+
+</body>
+</html>
